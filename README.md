@@ -61,7 +61,9 @@ Both settings can be changed later via **Configure** on the integration.
 | Last updated | Time of the last successful fetch |
 
 The cheapest/highest sensors carry supplier details (district, address,
-phone, website, filling fee and 6 t total) as attributes.
+phone, website, filling fee and 6 t total) as attributes. The cheapest
+sensor additionally exposes the full supplier list used by the bundled
+dashboard card.
 
 ### Per-supplier devices
 
@@ -73,6 +75,70 @@ Each supplier becomes its own device with three sensors:
 
 Every supplier sensor also exposes the supplier address, phone, website,
 notes and the complete raw price list as attributes.
+
+## Dashboard card
+
+The integration ships a Lovelace card and registers it automatically on
+dashboards that use storage mode (the default). Add it from the dashboard
+editor, or use YAML:
+
+```yaml
+type: custom:ak-pellets-card
+title: Pellets (lose)
+max_suppliers: 5
+```
+
+The card finds the cheapest summary sensor on its own. It shows the cheapest
+suppliers as ranked rows with price per tonne, district, address, filling fee,
+6 t total and contact links. The number of rows is configurable.
+
+The **Districts** option of the integration controls which suppliers appear
+on the card: choose districts in **Settings → Devices & services → AK Pellets
+Preisvergleich → Configure**, and the card follows.
+
+### Card options
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `entity` | auto | Sensor carrying the card data. Usually not needed. |
+| `title` | `Pellets (lose)` | Card title. |
+| `max_suppliers` | `5` | Number of cheapest suppliers to show (1–40). |
+| `show_header` | `true` | Show title, district and cheapest-price header. |
+| `show_stats` | `true` | Show the average, count, district and update chips. |
+| `show_footer` | `true` | Show the data-source attribution. |
+| `show_address` | `true` | Show the supplier address. |
+| `show_fee` | `true` | Show the filling fee per delivery. |
+| `show_total` | `true` | Show the total for 6 tonnes. |
+| `show_contact` | `true` | Show phone and website links. |
+| `show_rank` | `true` | Show the rank badge. |
+| `compact` | `false` | Tighter spacing; hides the fee/total line. |
+
+The card has a visual editor with the same options.
+
+A fuller example:
+
+```yaml
+type: custom:ak-pellets-card
+title: Günstige Pellets
+max_suppliers: 5
+show_fee: true
+show_total: true
+show_contact: true
+show_stats: true
+```
+
+### YAML-mode dashboards
+
+If your dashboard is configured in YAML mode, Home Assistant cannot add the
+resource automatically. Add it yourself:
+
+```yaml
+resources:
+  - url: /ak_pellets/ak-pellets-card.js
+    type: module
+```
+
+Then reload the dashboard.
 
 ## Example automation
 

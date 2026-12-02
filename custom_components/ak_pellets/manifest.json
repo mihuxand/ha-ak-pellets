@@ -1,12 +1,14 @@
 {
   "domain": "ak_pellets",
   "name": "AK Pellets Preisvergleich",
-  "version": "0.1.0",
+  "version": "0.2.0",
+  "after_dependencies": ["frontend", "http", "lovelace"],
   "config_flow": true,
   "documentation": "https://github.com/mihuxand/ha-ak-pellets",
   "issue_tracker": "https://github.com/mihuxand/ha-ak-pellets/issues",
   "codeowners": ["@mihuxand"],
   "integration_type": "service",
   "iot_class": "cloud_polling",
+  "loggers": ["custom_components.ak_pellets"],
   "requirements": []
 }

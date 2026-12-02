@@ -34,6 +34,9 @@ class AkPelletsData:
     suppliers: tuple[PelletSupplier, ...]
     suppliers_by_uuid: Mapping[str, PelletSupplier]
     summary: PelletPriceSummary
+    # Suppliers that match the district filter and have a price, cheapest first.
+    selected_suppliers: tuple[PelletSupplier, ...]
+    districts: tuple[str, ...]
     last_updated: datetime
 
 
@@ -88,6 +91,19 @@ class AkPelletsCoordinator(DataUpdateCoordinator[AkPelletsData]):
         priced_suppliers = tuple(
             supplier for supplier in suppliers if supplier.price_per_ton is not None
         )
+        selected_suppliers = tuple(
+            sorted(
+                (
+                    supplier
+                    for supplier in selected
+                    if supplier.price_per_ton is not None
+                ),
+                key=lambda supplier: (
+                    supplier.price_per_ton or 0,
+                    supplier.company.casefold(),
+                ),
+            )
+        )
 
         return AkPelletsData(
             suppliers=priced_suppliers,
@@ -95,6 +111,8 @@ class AkPelletsCoordinator(DataUpdateCoordinator[AkPelletsData]):
                 supplier.uuid: supplier for supplier in priced_suppliers
             },
             summary=summary,
+            selected_suppliers=selected_suppliers,
+            districts=tuple(sorted(self.districts)),
             last_updated=dt_util.utcnow(),
         )
 

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Final
 
 DOMAIN: Final = "ak_pellets"
@@ -58,3 +60,13 @@ DISTRICTS: Final = [
 PRICE_KEY_PER_TON: Final = "key_pricePerTon"
 PRICE_KEY_SACKING: Final = "key_priceSacking"
 PRICE_KEY_TOTAL: Final = "key_priceFlatrateIncludingTransport"
+
+# The integration ships a Lovelace card. It is served from a static path and
+# registered as a frontend module for storage-mode dashboards.
+INTEGRATION_VERSION: Final = json.loads(
+    (Path(__file__).parent / "manifest.json").read_text(encoding="utf-8")
+)["version"]
+CARD_VERSION: Final = INTEGRATION_VERSION
+CARD_URL_BASE: Final = "/ak_pellets"
+CARD_FILENAME: Final = "ak-pellets-card.js"
+CARD_URL: Final = f"{CARD_URL_BASE}/{CARD_FILENAME}"

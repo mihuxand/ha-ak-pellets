@@ -60,6 +60,46 @@ def _detail_attributes(supplier: PelletSupplier) -> dict[str, Any]:
     return attributes
 
 
+def _card_supplier(supplier: PelletSupplier) -> dict[str, Any]:
+    """Return the subset of supplier fields consumed by the dashboard card."""
+    return {
+        "uuid": supplier.uuid,
+        "company": supplier.company,
+        "district": supplier.district,
+        "address": supplier.address,
+        "phone": supplier.phone,
+        "website": supplier.website,
+        "notes": supplier.notes,
+        "price_per_ton": supplier.price_per_ton,
+        "sacking_fee": supplier.sacking_fee,
+        "total_6t": supplier.total_6t,
+    }
+
+
+def _card_attributes(data: AkPelletsData) -> dict[str, Any]:
+    """Return the data the bundled Lovelace card reads.
+
+    ``suppliers`` powers the cheapest-supplier list on the card. It is marked
+    as an unrecorded attribute below so the recorder does not store the whole
+    list on every state change.
+    """
+    return {
+        "ak_pellets_card": True,
+        "districts": list(data.districts),
+        "suppliers": [_card_supplier(supplier) for supplier in data.selected_suppliers],
+        "supplier_count": len(data.selected_suppliers),
+        "average_price_per_ton": data.summary.average_price_per_ton,
+        "last_updated": data.last_updated.isoformat(),
+    }
+
+
+def _cheapest_attributes(data: AkPelletsData) -> dict[str, Any]:
+    """Return supplier details plus the supplier list used by the card."""
+    attributes = _supplier_attributes(data.summary.cheapest)
+    attributes.update(_card_attributes(data))
+    return attributes
+
+
 @dataclass(frozen=True, kw_only=True)
 class AkPelletsSummarySensorDescription(SensorEntityDescription):
     """Description for a summary sensor."""
@@ -81,7 +121,7 @@ SUMMARY_SENSORS: tuple[AkPelletsSummarySensorDescription, ...] = (
             if data.summary.cheapest is not None
             else None
         ),
-        attributes_fn=lambda data: _supplier_attributes(data.summary.cheapest),
+        attributes_fn=lambda data: _cheapest_attributes(data),
     ),
     AkPelletsSummarySensorDescription(
         key="average_price_per_ton",
@@ -205,6 +245,9 @@ class AkPelletsSummarySensor(CoordinatorEntity[AkPelletsCoordinator], SensorEnti
     """A sensor aggregating prices across suppliers."""
 
     _attr_has_entity_name = True
+    # The supplier list is only consumed by the Lovelace card. Keep it out of
+    # the recorder database to avoid storing a large list on every update.
+    _unrecorded_attributes = frozenset({"suppliers"})
     entity_description: AkPelletsSummarySensorDescription
 
     def __init__(
