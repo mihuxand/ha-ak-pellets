@@ -287,3 +287,39 @@ async def test_card_resource_is_registered_and_removed(hass) -> None:
 
     await registration.async_unregister()
     assert lovelace.resources.items == []
+
+
+async def test_entity_names_follow_german_language(hass) -> None:
+    """A German Home Assistant gets German entity and device names."""
+    hass.config.language = "de"
+
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="AK Pellets Preisvergleich",
+        data={},
+        options={},
+    )
+    entry.add_to_hass(hass)
+
+    with patch(API_PATCH, return_value=[SUPPLIER]):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+    registry = er.async_get(hass)
+    cheapest_id = registry.async_get_entity_id(
+        "sensor", DOMAIN, "summary_cheapest_price_per_ton"
+    )
+    assert cheapest_id is not None
+    assert (
+        registry.async_get(cheapest_id).original_name == "Günstigster Preis pro Tonne"
+    )
+
+    supplier_id = registry.async_get_entity_id(
+        "sensor", DOMAIN, "supplier-1_sacking_fee"
+    )
+    assert supplier_id is not None
+    assert registry.async_get(supplier_id).original_name == "Abfüllpauschale"
+
+    state = hass.states.get(cheapest_id)
+    assert state is not None
+    assert "Günstigster Preis pro Tonne" in state.attributes["friendly_name"]

@@ -58,6 +58,8 @@ const STRINGS = {
     showContact: "Kontakt anzeigen",
     showRank: "Platzierung anzeigen",
     compact: "Kompakte Darstellung",
+    pickerDescription:
+      "Zeigt die günstigsten Lieferanten für lose Pellets aus dem Preisvergleich der Arbeiterkammer Oberösterreich.",
   },
   en: {
     eyebrow: "Arbeiterkammer Upper Austria",
@@ -98,6 +100,8 @@ const STRINGS = {
     showContact: "Show contact links",
     showRank: "Show rank",
     compact: "Compact layout",
+    pickerDescription:
+      "Shows the cheapest loose pellet suppliers from the Arbeiterkammer Upper Austria comparison portal.",
   },
 };
 
@@ -113,14 +117,47 @@ function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => HTML_ESCAPES[char]);
 }
 
+function firstLanguageTag(...candidates) {
+  for (const candidate of candidates) {
+    const value = String(candidate ?? "")
+      .trim()
+      .toLowerCase();
+    if (value) return value;
+  }
+  return "";
+}
+
 function normalizeLanguage(hass) {
-  const language = String(hass?.language || "de").toLowerCase();
-  return language.split("-")[0] || "de";
+  // ``hass.locale.language`` is the display language in recent HA versions;
+  // ``hass.language`` is kept as a fallback for older frontends. The document
+  // and navigator checks cover the editor, which can render before a hass
+  // object is assigned.
+  const tag = firstLanguageTag(
+    hass?.locale?.language,
+    hass?.language,
+    typeof document !== "undefined" ? document.documentElement?.lang : "",
+    typeof navigator !== "undefined" ? navigator.language : "",
+    "de",
+  );
+  return tag.split("-")[0] || "de";
+}
+
+function pickerLanguage() {
+  // The card picker is rendered by the frontend before a hass object exists,
+  // so fall back to the document language set by Home Assistant.
+  const tag = firstLanguageTag(
+    typeof document !== "undefined" ? document.documentElement?.lang : "",
+    typeof navigator !== "undefined" ? navigator.language : "",
+    "de",
+  );
+  return tag.startsWith("de") ? "de" : "en";
 }
 
 function translation(language, key) {
-  const table = STRINGS[language] || STRINGS.de;
-  return table[key] ?? STRINGS.de[key] ?? key;
+  // Home Assistant falls back to English for unsupported languages; mirror
+  // that here while keeping German as the default when no language is known.
+  const table = STRINGS[language] || STRINGS.en;
+  return table[key] ?? STRINGS.en[key] ?? key;
 }
 
 function normalizeConfig(config) {
@@ -554,6 +591,7 @@ class AkPelletsCard extends HTMLElement {
       state?.last_updated || "",
       Array.isArray(attributes.suppliers) ? attributes.suppliers.length : -1,
       this._config.max_suppliers,
+      normalizeLanguage(hass),
     ].join("|");
 
     if (signature === this._signature) return;
@@ -907,7 +945,7 @@ class AkPelletsCardEditor extends HTMLElement {
 
   set hass(hass) {
     this._hass = hass;
-    const hash = this._compatibleEntities().join("|");
+    const hash = `${normalizeLanguage(hass)}|${this._compatibleEntities().join("|")}`;
     if (hash !== this._entityHash) {
       this._entityHash = hash;
       this._render();
@@ -1028,11 +1066,11 @@ if (!customElements.get(EDITOR_TYPE)) {
 
 window.customCards = window.customCards || [];
 if (!window.customCards.some((card) => card.type === CARD_TYPE)) {
+  const pickerText = STRINGS[pickerLanguage()] || STRINGS.de;
   window.customCards.push({
     type: CARD_TYPE,
     name: "AK Pellets Preisvergleich",
-    description:
-      "Shows the cheapest loose pellet suppliers from the Arbeiterkammer Upper Austria comparison portal.",
+    description: pickerText.pickerDescription,
     preview: true,
     documentationURL: DOCS_URL,
   });

@@ -1,7 +1,7 @@
 {
   "domain": "ak_pellets",
   "name": "AK Pellets Preisvergleich",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "after_dependencies": ["frontend", "http", "lovelace"],
   "config_flow": true,
   "documentation": "https://github.com/mihuxand/ha-ak-pellets",

@@ -15,6 +15,15 @@ once a week. For every supplier the integration exposes:
 
 Prices are quoted in **EUR** and include VAT.
 
+## Languages
+
+The integration follows the Home Assistant language. German (`de`, including
+`de-AT` and `de-DE`) and English (`en`) are fully supported: when Home
+Assistant is set to German, the config and options dialogs, entity names, the
+device page, the bundled card and its visual editor are all German. The card
+also formats prices and dates with German conventions (for example
+`419,00 €`).
+
 ## Installation
 
 ### HACS (custom repository)
