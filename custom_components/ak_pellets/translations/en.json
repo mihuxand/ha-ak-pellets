@@ -1,0 +1,73 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "AK Pellets Preisvergleich",
+        "description": "Adds the Arbeiterkammer Oberösterreich loose pellet price comparison. Prices are published weekly and include VAT.",
+        "data": {
+          "districts": "Districts included in the summary",
+          "update_interval_hours": "Update interval (hours)"
+        },
+        "data_description": {
+          "districts": "Leave empty to summarise all districts. Per-supplier sensors always show every supplier.",
+          "update_interval_hours": "How often prices are fetched. The source updates weekly."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "The integration is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "AK Pellets options",
+        "data": {
+          "districts": "Districts included in the summary",
+          "update_interval_hours": "Update interval (hours)"
+        },
+        "data_description": {
+          "districts": "Leave empty to summarise all districts. Per-supplier sensors always show every supplier.",
+          "update_interval_hours": "How often prices are fetched. The source updates weekly."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cheapest_price_per_ton": {
+        "name": "Cheapest price per tonne"
+      },
+      "average_price_per_ton": {
+        "name": "Average price per tonne"
+      },
+      "highest_price_per_ton": {
+        "name": "Highest price per tonne"
+      },
+      "cheapest_total_6t": {
+        "name": "Cheapest total for 6 tonnes"
+      },
+      "average_total_6t": {
+        "name": "Average total for 6 tonnes"
+      },
+      "cheapest_supplier": {
+        "name": "Cheapest supplier"
+      },
+      "supplier_count": {
+        "name": "Suppliers with a price"
+      },
+      "last_updated": {
+        "name": "Last updated"
+      },
+      "price_per_ton": {
+        "name": "Price per tonne"
+      },
+      "sacking_fee": {
+        "name": "Filling fee"
+      },
+      "total_6t": {
+        "name": "Total for 6 tonnes"
+      }
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "AK Pellets Preisvergleich",
+        "description": "Fügt den Preisvergleich für lose Pellets der Arbeiterkammer Oberösterreich hinzu. Die Preise werden wöchentlich veröffentlicht und enthalten die Mehrwertsteuer.",
+        "data": {
+          "districts": "Bezirke für die Zusammenfassung",
+          "update_interval_hours": "Aktualisierungsintervall (Stunden)"
+        },
+        "data_description": {
+          "districts": "Leer lassen, um alle Bezirke zusammenzufassen. Die Lieferanten-Sensoren zeigen immer alle Lieferanten.",
+          "update_interval_hours": "Wie oft die Preise abgerufen werden. Die Quelle aktualisiert wöchentlich."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Die Integration ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "AK Pellets Optionen",
+        "data": {
+          "districts": "Bezirke für die Zusammenfassung",
+          "update_interval_hours": "Aktualisierungsintervall (Stunden)"
+        },
+        "data_description": {
+          "districts": "Leer lassen, um alle Bezirke zusammenzufassen. Die Lieferanten-Sensoren zeigen immer alle Lieferanten.",
+          "update_interval_hours": "Wie oft die Preise abgerufen werden. Die Quelle aktualisiert wöchentlich."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cheapest_price_per_ton": {
+        "name": "Günstigster Preis pro Tonne"
+      },
+      "average_price_per_ton": {
+        "name": "Durchschnittspreis pro Tonne"
+      },
+      "highest_price_per_ton": {
+        "name": "Höchster Preis pro Tonne"
+      },
+      "cheapest_total_6t": {
+        "name": "Günstigster Gesamtpreis für 6 Tonnen"
+      },
+      "average_total_6t": {
+        "name": "Durchschnittlicher Gesamtpreis für 6 Tonnen"
+      },
+      "cheapest_supplier": {
+        "name": "Günstigster Lieferant"
+      },
+      "supplier_count": {
+        "name": "Lieferanten mit Preis"
+      },
+      "last_updated": {
+        "name": "Zuletzt aktualisiert"
+      },
+      "price_per_ton": {
+        "name": "Preis pro Tonne"
+      },
+      "sacking_fee": {
+        "name": "Abfüllpauschale"
+      },
+      "total_6t": {
+        "name": "Gesamtpreis für 6 Tonnen"
+      }
+    }
+  }
+}
